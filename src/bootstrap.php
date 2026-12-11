@@ -11,3 +11,5 @@
     require_once BASE_PATH . '/src/Core/helpers.php';
 
     use Core\Router;
+
+    Router::dispatch();
