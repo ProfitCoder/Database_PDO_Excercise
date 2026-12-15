@@ -32,8 +32,6 @@ use InvalidArgumentException;
  
         private function connect(): PDO
         {
-        
-            try {
             // TODO: construye $dsn y el array $options (apartado 7.2)
             // TODO: devuelve new PDO(...)
             $dsn = 'mysql:host=' . $this->host . ';dbname=' . $this->database . ';charset=' . $this->charset;
@@ -43,23 +41,17 @@ use InvalidArgumentException;
                 PDO::ATTR_EMULATE_PREPARES => false,
             ];
             
-            try {
+            try 
+            {
                 $conexion = new PDO($dsn, $this->user, $this->password, $opciones);
             } 
             catch (PDOException $e) 
             {
-                error_log('Error de conexión: ' . $e->getMessage());
-                http_response_code(500);
-                exit('Error crítico de conexión.');
+                // TODO: lanza RuntimeException con mensaje genérico y previous: $e
+                throw new RuntimeException('Error when try to connect to database', previous: $e);
             }
 
             return $conexion;
-            }
-                catch (PDOException $e) 
-            {
-                // TODO: lanza RuntimeException con mensaje genérico y previous: $e
-                throw new RuntimeException('Error crítico de conexion', previous: $e);
-            }
         }
         
         public static function getInstancia(): static
