@@ -4,8 +4,8 @@
 
     namespace Core;
 
-use Exception;
-use InvalidArgumentException;
+    use Exception;
+    use InvalidArgumentException;
     use PDO;
     use PDOException;
     use PDOStatement;
@@ -65,4 +65,67 @@ use InvalidArgumentException;
 
             return self::$instance;
         }
+
+        public function execute(string $sql, array $params = []): bool
+        {
+            $this->stmt = $this->connection->prepare($sql);
+
+            foreach ($params as $key => $data) {
+                if (!is_array($data) || !array_key_exists('value', $data)) {
+                    throw new InvalidArgumentException("Falta 'value' en el parámetro $key.");
+                }
+
+                $value = $data['value'];
+                $type = $data['type'] ?? match (true) {
+                    is_null($value) => PDO::PARAM_NULL,
+                    is_bool($value) => PDO::PARAM_BOOL,
+                    is_int($value) => PDO::PARAM_INT,
+                    default => PDO::PARAM_STR,
+                };
+
+                $this->stmt->bindValue($key, $value, $type);
+            }
+
+            return $this->stmt->execute();
+        }
+
+        /** Todos los registros del último execute() como array asociativo. */
+        public function fetchAll(): array
+        {
+            // TODO: si no hay $this->stmt, devuelve []
+            // TODO: lee todas las filas, cierra el cursor, pon $this->stmt a null y devuelve las filas
+
+            if($this->stmt === null)
+            {
+                return [];
+            }
+
+            $filas = $this->stmt->fetchAll();
+            $this->stmt->closeCursor();
+            $this->stmt = null;
+
+            return $filas;
+        }
+
+        /** Siguiente registro del último execute(), o null si no quedan. */
+        public function fetchRow(): array|null
+        {
+            // TODO: si no hay $this->stmt, devuelve null
+            // TODO: lee una fila. Si es false: cierra el cursor, stmt = null y devuelve null
+            if ($this->stmt === null) 
+            {
+                return null;
+            }
+
+            $fila = $this->stmt->fetch();
+
+            if ($fila === false) 
+            {
+                $this->stmt->closeCursor();
+                $this->stmt = null;
+                return null;
+            }
+
+            return $fila;
+        } 
     }
