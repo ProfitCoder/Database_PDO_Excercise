@@ -35,3 +35,22 @@
     {
         echo 'OK: formato de parámetros validado' . PHP_EOL;
     }
+
+    //Prueba 3
+
+    $db->execute('SELECT id, nombre FROM categorias ORDER BY id');
+    $categorias = $db->fetchAll();
+    
+    echo (count($categorias) >= 3 ? '<br>OK' : '<br>FALLO') . ': fetchAll devuelve las categorías' . PHP_EOL;
+    echo (isset($categorias[0]['nombre']) ? '<br>OK' : '<br>FALLO') . ': las filas son arrays asociativos' . PHP_EOL;
+    echo ($db->fetchAll() === [] ? '<br>OK' : '<br>FALLO') . ': sin consulta activa devuelve []<br>' . PHP_EOL;
+    
+    $db->execute('SELECT id FROM categorias ORDER BY id');
+    $n = 0;
+    
+    while ($db->fetchRow() !== null) 
+    {
+        $n++;
+    }
+
+    echo ($n === count($categorias) ? 'OK' : 'FALLO') . ': fetchRow recorre todas las filas' . PHP_EOL;

@@ -127,5 +127,35 @@
             }
 
             return $fila;
-        } 
+        }
+        
+        /** ID del último registro insertado. */
+        public function lastInsertId(): int
+        {
+            // TODO
+            return (int) $this->connection->lastInsertId();
+        }
+        
+        /** Número de filas afectadas por el último execute(). */
+        public function affectedRows(): int
+        {
+            // TODO: 0 si no hay sentencia activa
+            if($this->stmt->rowCount() === null)
+            {
+                return 0;
+            }
+            else
+            {
+                return $this->stmt->rowCount();
+            }
+        }
+
+        //Cerrar la base de datos
+        public function close(): void
+        {
+            $this->stmt = null;
+            $this->connection = null;
+            self::$instance = null;
+        }
+        
     }
