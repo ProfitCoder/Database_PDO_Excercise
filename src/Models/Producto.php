@@ -1,29 +1,51 @@
 <?php
-declare(strict_types=1);
+    declare(strict_types=1);
 
-namespace Models;
+    namespace Models;
 
-/** Usuarios de la aplicación. Sin base de datos: un array con forma de tabla. */
-class UserModel
-{
-    // Contraseña de ambos usuarios: 1234 (guardada como hash)
-    private const USERS = [
-        'ana@aula.es'  => ['id' => 1, 'nombre' => 'Ana',  'email' => 'ana@aula.es',  'hash' => '$2y$10$wA7QW7rIufCaYPVs.g/NMuXQ42NZiQ3PIeqWokn7xVdQYXQ8Eo.2y'],
-        'luis@aula.es' => ['id' => 2, 'nombre' => 'Luis', 'email' => 'luis@aula.es', 'hash' => '$2y$10$kaiUbNGjDMYoW07m/XVBqu3ySDjhMa7v3NlMWh08SgTEVdditLek6'],
-    ];
-
-    public function findByEmail(string $email): ?array
+    final class Producto
     {
-        return self::USERS[$email] ?? null;
-    }
 
-    public function findById(int $id): ?array
-    {
-        foreach (self::USERS as $user) {
-            if ($user['id'] === $id) {
-                return $user;
+        public function __construct(
+            public ?int $id,
+            public int $categoriaId,
+            public string $nombre,
+            // TODO: descripcion (puede ser NULL)
+            public ?string $descripcion,
+            // TODO: precio (¡un DECIMAL llega como string!)
+            public string $precio,
+            // TODO: precioOferta (puede ser NULL)
+            public ?string $precioOferta,
+            // TODO: stock
+            public int $stock,
+            public bool $activo = true,
+            public ?string $imagen = null,
+        ) 
+        {}
+        
+        /** El precio de oferta si existe; si no, el precio normal. */
+        public function precioFinal(): string
+        {
+            // TODO
+            if($this->precioOferta !== null)
+            {  
+                return $this->precioOferta;
+            }
+            else
+            {
+                return $this->precio;
             }
         }
-        return null;
+
+        public function enOferta(): bool
+        {
+            // TODO
+            $enOferta = false;
+            if($this->precioOferta !== null)
+            {
+                $enOferta = true;    
+            }
+
+            return $enOferta;
+        }
     }
-}
