@@ -1,6 +1,4 @@
 </main>
-<footer>
-    <p>&copy; Todos los derechos reservados</p>
-</footer>
+<footer>Tienda de informática</footer>
 </body>
 </html>

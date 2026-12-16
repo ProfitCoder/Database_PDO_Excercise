@@ -1,5 +1,7 @@
 RewriteEngine On
 
+RewriteRule ^$ public/index.php [L]
+
 RewriteRule ^public/ - [L]
 
 RewriteCond %{REQUEST_FILENAME} !-f

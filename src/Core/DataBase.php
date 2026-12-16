@@ -68,6 +68,11 @@
 
         public function execute(string $sql, array $params = []): bool
         {
+            if ($this->connection === null)
+            {
+                throw new RuntimeException('La conexión está cerrada.');
+            }
+
             $this->stmt = $this->connection->prepare($sql);
 
             foreach ($params as $key => $data) {
@@ -139,8 +144,7 @@
         /** Número de filas afectadas por el último execute(). */
         public function affectedRows(): int
         {
-            // TODO: 0 si no hay sentencia activa
-            if($this->stmt->rowCount() === null)
+            if ($this->stmt === null)
             {
                 return 0;
             }
@@ -157,5 +161,67 @@
             $this->connection = null;
             self::$instance = null;
         }
-        
+
+        public function beginTransaction(): void
+        {
+            if ($this->connection === null)
+            {
+                throw new RuntimeException('La conexión está cerrada.');
+            }
+
+            try
+            {
+                $this->connection->beginTransaction();
+            }
+            catch (PDOException $e)
+            {
+                throw new RuntimeException('Error al iniciar la transacción.', previous: $e);
+            }
+        }
+
+        public function commit(): void
+        {
+            if ($this->connection === null)
+            {
+                throw new RuntimeException('La conexión está cerrada.');
+            }
+
+            try
+            {
+                $this->connection->commit();
+            }
+            catch (PDOException $e)
+            {
+                throw new RuntimeException('Error al confirmar la transacción.', previous: $e);
+            }
+        }
+
+        public function rollBack(): void
+        {
+            if ($this->connection === null)
+            {
+                throw new RuntimeException('La conexión está cerrada.');
+            }
+
+            try
+            {
+                $this->connection->rollBack();
+            }
+            catch (PDOException $e)
+            {
+                throw new RuntimeException('Error al revertir la transacción.', previous: $e);
+            }
+        }
+
+        public function inTransaction(): bool
+        {
+            if ($this->connection === null)
+            {
+                return false;
+            }
+            else
+            {
+                return $this->connection->inTransaction();
+            }
+        }
     }

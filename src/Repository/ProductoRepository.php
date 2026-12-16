@@ -1,20 +1,23 @@
 <?php
+
     declare(strict_types=1);
 
-    namespace Repositories;
+    namespace Repository;
 
     use Core\DataBase;
+    use InvalidArgumentException;
     use Models\Producto;
 
     final class ProductoRepository implements ProductoRepositoryInterface
     {
-        private const COLUMNAS = 'id, categoria_id, nombre, descripcion, precio, precio_oferta, stock, activo, imagen';
+        private const COLUMNAS =
+            'id, categoria_id, nombre, descripcion, precio, precio_oferta, stock, activo, imagen';
+
         private DataBase $db;
-    
+
         public function __construct(?DataBase $db = null)
         {
-            // TODO: guarda $db, o DataBase::getInstancia() si es null
-            if($db === null)
+            if ($db === null)
             {
                 $this->db = DataBase::getInstancia();
             }
@@ -23,56 +26,151 @@
                 $this->db = $db;
             }
         }
-        
+
         /** @return Producto[] */
-        
         public function findAllActivos(): array
         {
-            $sql = 'SELECT ' . self::COLUMNAS . ' FROM productos WHERE activo = 1 ORDER BY nombre';
-            // TODO: ejecuta, lee con fetchAll() y convierte cada fila con hidratar()
-            
+            $sql = 'SELECT ' . self::COLUMNAS . '
+                    FROM productos
+                    WHERE activo = 1
+                    ORDER BY nombre';
+
             $this->db->execute($sql);
+
+            $filas = $this->db->fetchAll();
 
             $productos = [];
 
-            foreach ($this->db->fetchAll() as $fila) {
+            foreach ($filas as $fila)
+            {
                 $productos[] = $this->hidratar($fila);
             }
 
             return $productos;
         }
-        
+
         public function findById(int $id): ?Producto
         {
-            $sql = 'SELECT ' . self::COLUMNAS . ' FROM productos WHERE id = :id';
-            // TODO: ejecuta con el parámetro :id, lee las filas y devuelve el Producto o null
+            $sql = 'SELECT ' . self::COLUMNAS . '
+                    FROM productos
+                    WHERE id = :id';
 
-            $this->db->execute($sql, [':id' => ['value' => $id]]);
+            $parametros = [
+                ':id' => ['value' => $id],
+            ];
 
+            $this->db->execute($sql, $parametros);
             $filas = $this->db->fetchAll();
 
-            if ($filas === []) 
+            if ($filas === [])
             {
                 return null;
             }
 
             return $this->hidratar($filas[0]);
         }
-        
-        /** Convierte una fila de la base de datos en un objeto Producto. */
+
+        public function create(Producto $producto): int
+        {
+            $sql = 'INSERT INTO productos
+                        (categoria_id, nombre, descripcion, precio, precio_oferta, stock, activo, imagen)
+                    VALUES
+                        (:categoria_id, :nombre, :descripcion, :precio, :precio_oferta, :stock, :activo, :imagen)';
+
+            $parametros = $this->parametrosProducto($producto);
+            $this->db->execute($sql, $parametros);
+            return $this->db->lastInsertId();
+        }
+
+        public function update(Producto $producto): int
+        {
+            if ($producto->id === null)
+            {
+                throw new InvalidArgumentException('El producto necesita un ID para actualizarse.');
+            }
+
+            $sql = 'UPDATE productos
+                    SET
+                        categoria_id = :categoria_id,
+                        nombre = :nombre,
+                        descripcion = :descripcion,
+                        precio = :precio,
+                        precio_oferta = :precio_oferta,
+                        stock = :stock,
+                        activo = :activo,
+                        imagen = :imagen
+                    WHERE id = :id';
+
+            $parametros = $this->parametrosProducto($producto);
+            $parametros[':id'] = ['value' => $producto->id];
+
+            $this->db->execute($sql, $parametros);
+
+            return $this->db->affectedRows();
+        }
+
+        public function delete(int $id): int
+        {
+            $sql = 'DELETE FROM productos WHERE id = :id';
+
+            $parametros = [
+                ':id' => ['value' => $id],
+            ];
+
+            $this->db->execute($sql, $parametros);
+            return $this->db->affectedRows();
+        }
+
+        public function desactivar(int $id): int
+        {
+            $sql = 'UPDATE productos SET activo = 0 WHERE id = :id';
+
+            $parametros = [
+                ':id' => ['value' => $id],
+            ];
+
+            $this->db->execute($sql, $parametros);
+
+            return $this->db->affectedRows();
+        }
+
+        private function parametrosProducto(Producto $producto): array
+        {
+            return [
+                ':categoria_id' => ['value' => $producto->categoriaId],
+                ':nombre' => ['value' => $producto->nombre],
+                ':descripcion' => ['value' => $producto->descripcion],
+                ':precio' => ['value' => $producto->precio],
+                ':precio_oferta' => ['value' => $producto->precioOferta],
+                ':stock' => ['value' => $producto->stock],
+                ':activo' => ['value' => $producto->activo],
+                ':imagen' => ['value' => $producto->imagen],
+            ];
+        }
+
         private function hidratar(array $fila): Producto
         {
-            // TODO: new Producto(...) con argumentos con nombre
-            return new Producto(
+            if ($fila['precio_oferta'] === null)
+            {
+                $precioOferta = null;
+            }
+            else
+            {
+                $precioOferta = (string) $fila['precio_oferta'];
+            }
+
+            $producto = new Producto(
                 id: (int) $fila['id'],
-                categoriaId: $fila['categoria_id'],
+                categoriaId: (int) $fila['categoria_id'],
                 nombre: $fila['nombre'],
                 descripcion: $fila['descripcion'],
                 precio: (string) $fila['precio'],
-                precioOferta: $fila['precio_oferta'] ?? null,
-                stock: $fila['stock'],
-                activo: $fila['activo'],
-                imagen: $fila['imagen']
+                precioOferta: $precioOferta,
+                stock: (int) $fila['stock'],
+                activo: (bool) $fila['activo'],
+                imagen: $fila['imagen'],
             );
+
+            return $producto;
         }
     }

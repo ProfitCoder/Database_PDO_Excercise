@@ -1,0 +1,52 @@
+body {
+    font-family: Arial, sans-serif;
+    line-height: 1.5;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 16px;
+    color: #222;
+}
+
+header, footer {
+    padding: 16px 0;
+}
+
+header, .productos li {
+    border-bottom: 1px solid #ddd;
+}
+
+footer {
+    border-top: 1px solid #ddd;
+}
+
+nav a {
+    display: inline-block;
+    margin-right: 12px;
+}
+
+main {
+    padding: 20px 0;
+}
+
+.productos {
+    list-style: none;
+    padding: 0;
+}
+
+.productos li {
+    padding: 12px 0;
+}
+
+label {
+    display: block;
+}
+
+input, select, textarea, button {
+    max-width: 100%;
+    padding: 6px;
+    font: inherit;
+}
+
+form span, [role="alert"] {
+    color: #a32132;
+}
