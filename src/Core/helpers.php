@@ -19,3 +19,14 @@ function redirect(string $ruta): never
     header('Location: ' . url($ruta));
     exit;
 }
+
+function exigirAdmin(): void
+{
+    $rol = $_SESSION['usuario']['rol'] ?? null;
+
+    if ($rol !== 'admin')
+    {
+        http_response_code(403);
+        exit('Acceso reservado a administradores.');
+    }
+}

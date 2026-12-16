@@ -3,18 +3,20 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Mi videoteca</title>
+    <title>Tienda</title>
+    <link rel="stylesheet" href="<?= e(url('public/tienda.css')) ?>">
 </head>
 <body>
-<header>
-    <p><a href="<?= e(url('peliculas')) ?>"><strong>Mi videoteca</strong></a></p>
-    <nav>
-        <ul>
-            <li><a href="<?= e(url('peliculas')) ?>">Catálogo</a></li>
-            <li><a href="<?= e(url('peliculas/mias')) ?>">Mis películas</a></li>
-            <li><a href="<?= e(url('perfil')) ?>">Perfil</a></li>
-            <li><a href="<?= e(url('logout')) ?>">Salir</a></li>
-        </ul>
-    </nav>
+<header class="site-header">
+    <div class="contenedor barra">
+        <a class="marca" href="<?= e(url()) ?>">Tienda<span>.</span></a>
+        <nav aria-label="Navegación principal">
+            <a href="<?= e(url()) ?>">Inicio</a>
+            <a href="<?= e(url('productos')) ?>">Catálogo</a>
+            <?php if (($_SESSION['usuario']['rol'] ?? null) === 'admin'): ?>
+                <a class="boton" href="<?= e(url('productos/nuevo')) ?>">Nuevo producto</a>
+            <?php endif; ?>
+        </nav>
+    </div>
 </header>
-<main>
+<main class="contenedor contenido">

@@ -1,2 +1,5 @@
-<h1>Bienvenido a la tienda</h1>
-<p>La vista de inicio se ha cargado correctamente con render.</p>
+<section class="portada">
+    <h1>Tu tienda de informática</h1>
+    <p>Consulta portátiles, periféricos y almacenamiento en el catálogo.</p>
+    <a class="boton" href="<?= e(url('productos')) ?>">Ver catálogo</a>
+</section>

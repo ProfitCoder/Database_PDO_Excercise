@@ -6,7 +6,7 @@
     require BASE_PATH . '/config/database.php';
 
     use Models\Producto;
-    use Repositories\ProductoRepository;
+    use Repository\ProductoRepository;
 
     //Pruebas
 
@@ -15,3 +15,25 @@
 
     $q = new Producto(null, 1, 'Prueba', null, '10.00', null, 3);
     echo ($q->precioFinal() === '10.00' && !$q->enOferta() ? '<br>OK' : '<br>FALLO') . ': sin oferta<br>' . PHP_EOL;
+
+    $repositorio = new ProductoRepository();
+
+    $productos = $repositorio->findAllActivos();
+
+    foreach ($productos as $producto)
+    {
+        echo 'ID: ' . $producto->id . ' - ';
+        echo $producto->nombre . ' - ';
+        echo $producto->precioFinal() . ' €' . PHP_EOL;
+    }
+
+    $producto = $repositorio->findById(1);
+
+    if ($producto === null)
+    {
+        echo 'No se encontró el producto.' . PHP_EOL;
+    }
+    else
+    {
+        echo 'Producto encontrado: ' . $producto->nombre . PHP_EOL;
+    }
