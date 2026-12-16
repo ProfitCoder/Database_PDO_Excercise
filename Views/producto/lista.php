@@ -3,21 +3,18 @@
 <?php if ($productos === []): ?>
     <p>No hay productos activos.</p>
 <?php else: ?>
-    <ul class="catalogo">
+    <ul class="productos">
         <?php foreach ($productos as $producto): ?>
-            <li class="tarjeta">
-                <p class="categoria"><?= e($categorias[$producto->categoriaId] ?? '') ?></p>
-                <h2>
-                    <a href="<?= e(url('productos/' . $producto->id)) ?>">
-                        <?= e($producto->nombre) ?>
-                    </a>
-                </h2>
-                <p class="precio">
-                    <?= e($producto->precioFinal()) ?> €
-                    <?php if ($producto->enOferta()): ?>
-                        <del><?= e($producto->precio) ?> €</del>
-                    <?php endif; ?>
-                </p>
+            <li>
+                <a href="<?= e(url('productos/' . $producto->id)) ?>">
+                    <?= e($producto->nombre) ?>
+                </a>
+                <br>
+                <?= e($categorias[$producto->categoriaId] ?? '') ?>
+                · <?= e($producto->precioFinal()) ?> €
+                <?php if ($producto->enOferta()): ?>
+                    <del><?= e($producto->precio) ?> €</del>
+                <?php endif; ?>
             </li>
         <?php endforeach; ?>
     </ul>

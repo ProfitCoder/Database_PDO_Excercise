@@ -6,5 +6,6 @@
 
     interface CategoriaRepositoryInterface
     {
+        /** Devuelve un array con el ID como clave y el nombre como valor. */
         public function findAll(): array;
     }

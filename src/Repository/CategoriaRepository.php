@@ -27,16 +27,8 @@
             $sql = 'SELECT id, nombre FROM categorias ORDER BY nombre';
 
             $this->db->execute($sql);
+
             $filas = $this->db->fetchAll();
-
-            $categorias = [];
-
-            foreach ($filas as $fila)
-            {
-                $id = (int) $fila['id'];
-                $categorias[$id] = $fila['nombre'];
-            }
-
-            return $categorias;
+            return array_column($filas, 'nombre', 'id');
         }
     }

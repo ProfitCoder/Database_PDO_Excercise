@@ -23,8 +23,23 @@
             ?CategoriaRepositoryInterface $categorias = null
         )
         {
-            $this->productos = $productos ?? new ProductoRepository();
-            $this->categorias = $categorias ?? new CategoriaRepository();
+            if ($productos === null)
+            {
+                $this->productos = new ProductoRepository();
+            }
+            else
+            {
+                $this->productos = $productos;
+            }
+
+            if ($categorias === null)
+            {
+                $this->categorias = new CategoriaRepository();
+            }
+            else
+            {
+                $this->categorias = $categorias;
+            }
         }
 
         public function index(): void
@@ -163,28 +178,33 @@
                 $descripcion = null;
             }
 
-            $producto = new Producto(
-                id: $id,
-                categoriaId: $datos['categoria_id'],
-                nombre: $datos['nombre'],
-                descripcion: $descripcion,
-                precio: $datos['precio'],
-                precioOferta: $productoExistente?->precioOferta,
-                stock: $datos['stock'],
-                activo: $productoExistente?->activo ?? true,
-                imagen: $productoExistente?->imagen,
-            );
-
             try
             {
-                if ($id === null)
+                if ($productoExistente === null)
                 {
+                    $producto = new Producto(
+                        id: null,
+                        categoriaId: $datos['categoria_id'],
+                        nombre: $datos['nombre'],
+                        descripcion: $descripcion,
+                        precio: $datos['precio'],
+                        precioOferta: null,
+                        stock: $datos['stock'],
+                    );
+
                     $idGuardado = $this->productos->create($producto);
                 }
                 else
                 {
+                    $producto = clone $productoExistente;
+                    $producto->categoriaId = $datos['categoria_id'];
+                    $producto->nombre = $datos['nombre'];
+                    $producto->descripcion = $descripcion;
+                    $producto->precio = $datos['precio'];
+                    $producto->stock = $datos['stock'];
+
                     $this->productos->update($producto);
-                    $idGuardado = $id;
+                    $idGuardado = $producto->id;
                 }
             }
             catch (Throwable $e)

@@ -66,10 +66,8 @@
             {
                 return null;
             }
-            else
-            {
-                return $this->hidratar($filas[0]);
-            }
+
+            return $this->hidratar($filas[0]);
         }
 
         public function create(Producto $producto): int
@@ -79,21 +77,9 @@
                     VALUES
                         (:categoria_id, :nombre, :descripcion, :precio, :precio_oferta, :stock, :activo, :imagen)';
 
-            $parametros = [
-                ':categoria_id' => ['value' => $producto->categoriaId],
-                ':nombre' => ['value' => $producto->nombre],
-                ':descripcion' => ['value' => $producto->descripcion],
-                ':precio' => ['value' => $producto->precio],
-                ':precio_oferta' => ['value' => $producto->precioOferta],
-                ':stock' => ['value' => $producto->stock],
-                ':activo' => ['value' => $producto->activo],
-                ':imagen' => ['value' => $producto->imagen],
-            ];
-
+            $parametros = $this->parametrosProducto($producto);
             $this->db->execute($sql, $parametros);
-            $id = $this->db->lastInsertId();
-
-            return $id;
+            return $this->db->lastInsertId();
         }
 
         public function update(Producto $producto): int
@@ -104,7 +90,7 @@
             }
 
             $sql = 'UPDATE productos
-                    SET 
+                    SET
                         categoria_id = :categoria_id,
                         nombre = :nombre,
                         descripcion = :descripcion,
@@ -115,23 +101,12 @@
                         imagen = :imagen
                     WHERE id = :id';
 
-            $parametros = [
-                ':categoria_id' => ['value' => $producto->categoriaId],
-                ':nombre' => ['value' => $producto->nombre],
-                ':descripcion' => ['value' => $producto->descripcion],
-                ':precio' => ['value' => $producto->precio],
-                ':precio_oferta' => ['value' => $producto->precioOferta],
-                ':stock' => ['value' => $producto->stock],
-                ':activo' => ['value' => $producto->activo],
-                ':imagen' => ['value' => $producto->imagen],
-                ':id' => ['value' => $producto->id],
-            ];
+            $parametros = $this->parametrosProducto($producto);
+            $parametros[':id'] = ['value' => $producto->id];
 
             $this->db->execute($sql, $parametros);
 
-            $filasAfectadas = $this->db->affectedRows();
-
-            return $filasAfectadas;
+            return $this->db->affectedRows();
         }
 
         public function delete(int $id): int
@@ -143,9 +118,7 @@
             ];
 
             $this->db->execute($sql, $parametros);
-            $filasAfectadas = $this->db->affectedRows();
-
-            return $filasAfectadas;
+            return $this->db->affectedRows();
         }
 
         public function desactivar(int $id): int
@@ -157,10 +130,22 @@
             ];
 
             $this->db->execute($sql, $parametros);
-            
-            $filasAfectadas = $this->db->affectedRows();
 
-            return $filasAfectadas;
+            return $this->db->affectedRows();
+        }
+
+        private function parametrosProducto(Producto $producto): array
+        {
+            return [
+                ':categoria_id' => ['value' => $producto->categoriaId],
+                ':nombre' => ['value' => $producto->nombre],
+                ':descripcion' => ['value' => $producto->descripcion],
+                ':precio' => ['value' => $producto->precio],
+                ':precio_oferta' => ['value' => $producto->precioOferta],
+                ':stock' => ['value' => $producto->stock],
+                ':activo' => ['value' => $producto->activo],
+                ':imagen' => ['value' => $producto->imagen],
+            ];
         }
 
         private function hidratar(array $fila): Producto

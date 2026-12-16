@@ -1,5 +1,2 @@
-<section class="portada">
-    <h1>Tu tienda de informática</h1>
-    <p>Consulta portátiles, periféricos y almacenamiento en el catálogo.</p>
-    <a class="boton" href="<?= e(url('productos')) ?>">Ver catálogo</a>
-</section>
+<h1>Tienda de informática</h1>
+<p><a href="<?= e(url('productos')) ?>">Ver catálogo</a></p>
