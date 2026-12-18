@@ -1,0 +1,28 @@
+{
+    "name": "root/database_pdo_excercise",
+    "description": "A project where I work with PDO and also with docker",
+    "autoload": {
+        "psr-4": {
+            "Root\\DatabasePdoExcercise\\": "src/",
+            "Core\\": "src/Core/",
+            "Controllers\\": "src/Controllers/",
+            "Exceptions\\": "src/Exceptions/",
+            "Models\\": "src/Models/",
+            "Repository\\": "src/Repository/",
+            "Requests\\": "src/Requests/",
+            "Services\\": "src/Services/"
+        },
+        "files": [
+            "src/Core/helpers.php"
+        ]
+    },
+    "authors": [
+        {
+            "name": "ProfitCoder"
+        }
+    ],
+    "minimum-stability": "stable",
+    "require": {
+        "vlucas/phpdotenv": "^5.8"
+    }
+}
