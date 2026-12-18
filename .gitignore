@@ -1,3 +1,32 @@
-/config/database.php
-/src/Core/DataBase.php
-/src/bootstrap.php
+# Composer
+/vendor/
+/auth.json
+/composer.phar
+
+# Configuración local y credenciales
+.env
+.env.*
+!.env.example
+
+# Registros y caché de pruebas
+*.log
+error_log
+/.phpunit.cache/
+/.phpunit.result.cache
+/phpunit.xml
+/.php-cs-fixer.cache
+
+# Archivos temporales de Office y editores
+~$*
+~WRL*.tmp
+*.tmp
+*.swp
+*.swo
+*~
+
+# Configuración local del editor y del sistema
+/.idea/
+/.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini

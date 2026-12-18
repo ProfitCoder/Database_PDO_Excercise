@@ -1,4 +1,6 @@
 RewriteEngine On
+RewriteRule (^|/)\.(env|git)([./]|$) - [F,NC]
+
 
 RewriteRule ^$ public/index.php [L]
 

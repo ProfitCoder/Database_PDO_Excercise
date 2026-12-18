@@ -1,5 +1,7 @@
 <?php
 
+require_once dirname(__DIR__) . '/config/database.php';
+
 $dsn = 'mysql:host=' . DB_HOST . ';dbname=' . DB_DATABASE . ';charset=' . DB_CHARSET;
 $opciones = [
  PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
